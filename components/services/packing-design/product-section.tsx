@@ -20,12 +20,12 @@ const products = [
     desc: "Shelf-focused packaging designed for modern food products.",
     image: "/service/products/arasan-dates.png",
   },
-  {
-    id: 3,
-    title: "Herbal Product Packaging",
-    desc: "Natural product branding with premium wellness aesthetics.",
-    image: "/service/products/dhiya-herbal-hair-oil.png",
-  },
+  // {
+  //   id: 3,
+  //   title: "Herbal Product Packaging",
+  //   desc: "Natural product branding with premium wellness aesthetics.",
+  //   image: "/service/products/dhiya-herbal-hair-oil.png",
+  // },
   {
     id: 4,
     title: "Luxury Box Packaging",
@@ -44,24 +44,24 @@ const products = [
     desc: "Modern retail packaging for beverage and coffee brands.",
     image: "/service/products/tea.png",
   },
-  {
-    id: 7,
-    title: "Cleaning Product Packaging",
-    desc: "Bold packaging designs built for strong retail visibility.",
-    image: "/service/products/vinta-matic.png",
-  },
-  {
-    id: 8,
-    title: "Organic Product Packaging",
-    desc: "Minimal and premium packaging for organic product lines.",
-    image: "/service/products/organic-turmeric.png",
-  },
-  {
-    id: 9,
-    title: "Flour & Grocery Packaging",
-    desc: "High-impact packaging for food staples and retail products.",
-    image: "/service/products/crown-gram-flour.png",
-  },
+  // {
+  //   id: 7,
+  //   title: "Cleaning Product Packaging",
+  //   desc: "Bold packaging designs built for strong retail visibility.",
+  //   image: "/service/products/vinta-matic.png",
+  // },
+  // {
+  //   id: 8,
+  //   title: "Organic Product Packaging",
+  //   desc: "Minimal and premium packaging for organic product lines.",
+  //   image: "/service/products/organic-turmeric.png",
+  // },
+  // {
+  //   id: 9,
+  //   title: "Flour & Grocery Packaging",
+  //   desc: "High-impact packaging for food staples and retail products.",
+  //   image: "/service/products/crown-gram-flour.png",
+  // },
 ];
 
 /* ─── Shared card overlay content ─────────────────────────────────────────── */
@@ -73,11 +73,11 @@ function CardOverlay({ title, desc }: { title: string; desc: string }) {
         className="
           absolute left-5 top-5
           rounded-full
-          border border-border/10
-          bg-foreground/10
+          border border-white/20
+          bg-black/40
           px-4 py-2
           text-[10px] uppercase tracking-[0.25em]
-          text-foreground
+          text-white
           backdrop-blur-md
         "
       >
@@ -86,8 +86,8 @@ function CardOverlay({ title, desc }: { title: string; desc: string }) {
 
       {/* text */}
       <div className="absolute bottom-0 left-0 w-full p-7">
-        <h3 className="text-2xl font-bold text-foreground">{title}</h3>
-        <p className="mt-2 text-sm text-foreground/70">{desc}</p>
+        <h3 className="text-2xl font-bold text-white">{title}</h3>
+        <p className="mt-2 text-sm text-white/80">{desc}</p>
       </div>
     </>
   );
@@ -199,7 +199,7 @@ export default function ProductShowcaseSection() {
                       className="object-cover transition-transform duration-700 group-hover:scale-105"
                     
   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"/>
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                     <CardOverlay title={product.title} desc={product.desc} />
                   </div>
                 ))}
@@ -254,7 +254,7 @@ export default function ProductShowcaseSection() {
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                   
   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"/>
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 </div>
                 <CardOverlay title={product.title} desc={product.desc} />
               </div>
@@ -315,17 +315,17 @@ export default function ProductShowcaseSection() {
                 <div
                   className="
                     absolute left-5 top-5
-                    rounded-full border border-border/10
-                    bg-foreground/10 px-3 py-1
+                    rounded-full border border-white/20
+                    bg-black/40 px-3 py-1
                     text-[10px] uppercase tracking-[0.25em]
-                    text-foreground backdrop-blur-md
+                    text-white backdrop-blur-md
                   "
                 >
                   Packaging Design
                 </div>
                 <div className="absolute bottom-0 left-0 w-full p-5">
-                  <h3 className="text-lg font-bold text-foreground">{product.title}</h3>
-                  <p className="mt-1 text-sm text-foreground/70">{product.desc}</p>
+                  <h3 className="text-lg font-bold text-white">{product.title}</h3>
+                  <p className="mt-1 text-sm text-white/80">{product.desc}</p>
                 </div>
               </div>
             ))}
