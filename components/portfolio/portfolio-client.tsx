@@ -4,7 +4,7 @@ import {
   useState,
   useEffect,
   useRef,
-  useMemo,
+  useCallback,
 } from "react";
 import Image from "next/image";
 import {
@@ -50,21 +50,53 @@ interface Project {
   bannerImage?: string | null;
   budget: number | null;
   status: string;
-  startDate: string | null;
-  endDate: string | null;
+  startDate: Date | string | null;
+  endDate: Date | string | null;
   categoryId: string | null;
   clientId: string | null;
-  createdAt: string;
+  createdAt: Date | string;
   category: Category | null;
   client: Client | null;
 }
 
 interface PortfolioClientProps {
   initialProjects: Project[];
+  initialHasMore: boolean;
+  randomSeed: string;
+  projectStats: {
+    total: number;
+    active: number;
+    completed: number;
+  };
   categories: Category[];
 }
 
-const PAGE_SIZE = 12;
+interface PortfolioPageResponse {
+  projects: Project[];
+  hasMore: boolean;
+}
+
+function buildPortfolioPageUrl(
+  offset: number,
+  categoryId: string,
+  search: string,
+  seed: string,
+) {
+  const params = new URLSearchParams({
+    offset: String(offset),
+    seed,
+  });
+
+  if (categoryId !== "all") {
+    params.set("categoryId", categoryId);
+  }
+
+  if (search.trim()) {
+    params.set("search", search.trim());
+  }
+
+  return `/api/portfolio?${params.toString()}`;
+}
 
 const statusColorMap: Record<
   string,
@@ -103,6 +135,9 @@ const statusLabelMap: Record<string, string> = {
 
 export default function PortfolioClient({
   initialProjects,
+  initialHasMore,
+  randomSeed,
+  projectStats,
   categories,
 }: PortfolioClientProps) {
   const [isMounted, setIsMounted] = useState(false);
@@ -117,138 +152,189 @@ export default function PortfolioClient({
   const [searchQuery, setSearchQuery] =
     useState("");
 
-  /*
-   * Mobile:
-   * Clicking an image shows the overlay.
-   */
-
-
-  const [visibleCount, setVisibleCount] =
-    useState(PAGE_SIZE);
-
+  const [projects, setProjects] = useState(initialProjects);
+  const [hasMore, setHasMore] = useState(initialHasMore);
   const [isLoadingMore, setIsLoadingMore] =
     useState(false);
+  const [isLoadingFilteredProjects, setIsLoadingFilteredProjects] =
+    useState(false);
+  const [filterError, setFilterError] = useState<string | null>(null);
+  const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
+  const [filterRetry, setFilterRetry] = useState(0);
 
   const headerRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
+  const filterRequestVersionRef = useRef(0);
+  const loadMoreControllerRef = useRef<AbortController | null>(null);
+  const isLoadingMoreRef = useRef(false);
+  const previousFiltersRef = useRef({
+    categoryId: "all",
+    searchQuery: "",
+    filterRetry: 0,
+  });
 
   /*
-   * ---------------------------------------------------------
-   * FILTER
-   * ---------------------------------------------------------
+   * Filtering requests only fetch a new first page. The seed stays fixed
+   * for the visit so subsequent pages preserve the same randomized order.
    */
+  useEffect(() => {
+     if (
+       previousFiltersRef.current.categoryId === selectedCategoryId &&
+       previousFiltersRef.current.searchQuery === searchQuery &&
+       previousFiltersRef.current.filterRetry === filterRetry
+     ) {
+       return;
+     }
+     previousFiltersRef.current = {
+       categoryId: selectedCategoryId,
+       searchQuery,
+       filterRetry,
+     };
 
-  const filteredProjects = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
+    const requestVersion = ++filterRequestVersionRef.current;
+    const controller = new AbortController();
+    loadMoreControllerRef.current?.abort();
+    loadMoreControllerRef.current = null;
+    isLoadingMoreRef.current = false;
+    setIsLoadingMore(false);
+    setProjects([]);
+    setHasMore(false);
+    setFilterError(null);
+    setLoadMoreError(null);
+    setIsLoadingFilteredProjects(true);
 
-    return initialProjects.filter((project) => {
-      const matchesCategory =
-        selectedCategoryId === "all" ||
-        project.categoryId === selectedCategoryId;
+    const timeoutId = window.setTimeout(async () => {
+      try {
+        const response = await fetch(
+          buildPortfolioPageUrl(0, selectedCategoryId, searchQuery, randomSeed),
+          { cache: "no-store", signal: controller.signal },
+        );
 
-      if (!query) {
-        return matchesCategory;
+        if (!response.ok) {
+          throw new Error(`Portfolio request failed: ${response.status}`);
+        }
+
+        const page: PortfolioPageResponse = await response.json();
+        if (requestVersion === filterRequestVersionRef.current) {
+          setProjects(page.projects);
+          setHasMore(page.hasMore);
+        }
+      } catch (error) {
+        if (
+          !controller.signal.aborted &&
+          requestVersion === filterRequestVersionRef.current
+        ) {
+          console.error("Failed to filter portfolio projects:", error);
+          setFilterError("Projects could not be loaded. Please try again.");
+        }
+      } finally {
+        if (requestVersion === filterRequestVersionRef.current) {
+          setIsLoadingFilteredProjects(false);
+        }
+      }
+    }, 250);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [filterRetry, randomSeed, searchQuery, selectedCategoryId]);
+
+  const loadMore = useCallback(async () => {
+    if (
+      !hasMore ||
+      isLoadingMoreRef.current ||
+      isLoadingFilteredProjects
+    ) {
+      return;
+    }
+
+    const requestVersion = filterRequestVersionRef.current;
+    const controller = new AbortController();
+    loadMoreControllerRef.current = controller;
+    isLoadingMoreRef.current = true;
+    setIsLoadingMore(true);
+    setLoadMoreError(null);
+
+    try {
+      const response = await fetch(
+        buildPortfolioPageUrl(
+          projects.length,
+          selectedCategoryId,
+          searchQuery,
+          randomSeed,
+        ),
+        { cache: "no-store", signal: controller.signal },
+      );
+
+      if (!response.ok) {
+        throw new Error(`Portfolio request failed: ${response.status}`);
       }
 
-      const matchesSearch =
-        project.title
-          .toLowerCase()
-          .includes(query) ||
-        project.description
-          ?.toLowerCase()
-          .includes(query) ||
-        project.clientName
-          ?.toLowerCase()
-          .includes(query) ||
-        project.client?.name
-          ?.toLowerCase()
-          .includes(query);
-
-      return matchesCategory && matchesSearch;
-    });
+      const page: PortfolioPageResponse = await response.json();
+      if (requestVersion === filterRequestVersionRef.current) {
+        setProjects((currentProjects) => {
+          const existingIds = new Set(
+            currentProjects.map((project) => project.id),
+          );
+          return [
+            ...currentProjects,
+            ...page.projects.filter((project) => !existingIds.has(project.id)),
+          ];
+        });
+        setHasMore(page.hasMore);
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        console.error("Failed to load more portfolio projects:", error);
+        setLoadMoreError("More projects could not be loaded.");
+      }
+    } finally {
+      if (loadMoreControllerRef.current === controller) {
+        loadMoreControllerRef.current = null;
+        isLoadingMoreRef.current = false;
+        setIsLoadingMore(false);
+      }
+    }
   }, [
-    initialProjects,
-    selectedCategoryId,
+    hasMore,
+    isLoadingFilteredProjects,
+    projects.length,
+    randomSeed,
     searchQuery,
+    selectedCategoryId,
   ]);
-
-  /*
-   * ---------------------------------------------------------
-   * VISIBLE PROJECTS
-   * ---------------------------------------------------------
-   */
-
-  const visibleProjects = useMemo(() => {
-    return filteredProjects.slice(0, visibleCount);
-  }, [filteredProjects, visibleCount]);
-
-  const hasMore =
-    visibleCount < filteredProjects.length;
-
-  /*
-   * ---------------------------------------------------------
-   * RESET PAGINATION
-   * ---------------------------------------------------------
-   */
-
-  useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [selectedCategoryId, searchQuery]);
-
-  /*
-   * ---------------------------------------------------------
-   * INFINITE SCROLL
-   * ---------------------------------------------------------
-   */
 
   useEffect(() => {
     const target = loadMoreRef.current;
-
-    if (!target || !hasMore) {
+    if (
+      !target ||
+      !hasMore ||
+      isLoadingMore ||
+      isLoadingFilteredProjects ||
+      loadMoreError
+    ) {
       return;
     }
 
     const observer = new IntersectionObserver(
-      async (entries) => {
-        if (!entries[0]?.isIntersecting) {
-          return;
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          void loadMore();
         }
-
-        if (isLoadingMore) {
-          return;
-        }
-
-        setIsLoadingMore(true);
-
-        await new Promise((resolve) =>
-          setTimeout(resolve, 100)
-        );
-
-        setVisibleCount((current) =>
-          Math.min(
-            current + PAGE_SIZE,
-            filteredProjects.length
-          )
-        );
-
-        setIsLoadingMore(false);
       },
-      {
-        rootMargin: "800px 0px",
-        threshold: 0,
-      }
+      { rootMargin: "800px 0px", threshold: 0 },
     );
 
     observer.observe(target);
-
-    return () => {
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, [
-    filteredProjects.length,
     hasMore,
+    isLoadingFilteredProjects,
     isLoadingMore,
+    loadMore,
+    loadMoreError,
   ]);
 
   /*
@@ -318,7 +404,7 @@ export default function PortfolioClient({
     );
   }, [
     isMounted,
-    visibleCount,
+    projects.length,
     selectedCategoryId,
     searchQuery,
   ]);
@@ -344,7 +430,7 @@ export default function PortfolioClient({
   };
 
   const formatDate = (
-    dateString: string | null
+    dateString: Date | string | null
   ) => {
     if (!dateString) return "Ongoing";
 
@@ -362,20 +448,9 @@ export default function PortfolioClient({
    * ---------------------------------------------------------
    */
 
-  const totalProjects =
-    initialProjects.length;
-
-  const completedProjects =
-    initialProjects.filter(
-      (project) =>
-        project.status === "COMPLETED"
-    ).length;
-
-  const activeProjects =
-    initialProjects.filter(
-      (project) =>
-        project.status === "IN_PROGRESS"
-    ).length;
+  const totalProjects = projectStats.total;
+  const completedProjects = projectStats.completed;
+  const activeProjects = projectStats.active;
 
   /*
    * ---------------------------------------------------------
@@ -502,6 +577,7 @@ export default function PortfolioClient({
             <input
               type="text"
               placeholder="Search selected works..."
+              maxLength={120}
               value={searchQuery}
               onChange={(event) =>
                 setSearchQuery(event.target.value)
@@ -517,12 +593,12 @@ export default function PortfolioClient({
       ====================================================== */}
 
       <div className="max-w-[1600px] mx-auto px-4">
-        {filteredProjects.length > 0 ? (
+        {projects.length > 0 ? (
           <>
             <div ref={gridRef}>
               {!isMounted ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
-                  {visibleProjects.map(
+                  {projects.map(
                     (project) => {
                       const status =
                         statusColorMap[
@@ -612,7 +688,7 @@ export default function PortfolioClient({
                 }}
               >
                 <Masonry gutter="16px">
-                  {visibleProjects.map(
+                  {projects.map(
                     (project) => {
                       const status =
                         statusColorMap[
@@ -813,14 +889,28 @@ export default function PortfolioClient({
               ref={loadMoreRef}
               className="h-32 flex items-center justify-center"
             >
-              {hasMore ? (
+              {loadMoreError ? (
+                <div className="flex flex-col items-center gap-2 text-sm text-muted-foreground">
+                  <p role="alert">{loadMoreError}</p>
+                  <button
+                    type="button"
+                    onClick={() => void loadMore()}
+                    className="text-accent underline underline-offset-4"
+                  >
+                    Try again
+                  </button>
+                </div>
+              ) : isLoadingMore ? (
                 <div className="flex items-center gap-3 text-sm text-muted-foreground">
                   <Loader2 className="w-4 h-4 animate-spin" />
-
                   <span>
                     Loading more projects...
                   </span>
                 </div>
+              ) : hasMore ? (
+                <p className="text-xs text-muted-foreground" aria-live="polite">
+                  Scroll to discover more projects.
+                </p>
               ) : (
                 <p className="text-xs text-muted-foreground">
                   You&apos;ve reached the end.
@@ -833,12 +923,33 @@ export default function PortfolioClient({
              EMPTY STATE
           ====================================================== */
 
-          <div className="text-center py-20">
-            <p className="text-muted-foreground text-sm">
-              No selected works matched your search
-              or category filter.
-            </p>
-          </div>
+            isLoadingFilteredProjects ? (
+              <div
+                className="flex items-center justify-center gap-3 py-20 text-sm text-muted-foreground"
+                role="status"
+              >
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Loading projects...
+              </div>
+            ) : filterError ? (
+              <div className="flex flex-col items-center gap-3 py-20 text-sm text-muted-foreground">
+                <p role="alert">{filterError}</p>
+                <button
+                  type="button"
+                  onClick={() => setFilterRetry((attempt) => attempt + 1)}
+                  className="text-accent underline underline-offset-4"
+                >
+                  Try again
+                </button>
+              </div>
+            ) : (
+              <div className="text-center py-20">
+                <p className="text-muted-foreground text-sm">
+                  No selected works matched your search
+                  or category filter.
+                </p>
+              </div>
+            )
         )}
       </div>
     </div>
