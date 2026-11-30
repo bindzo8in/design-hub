@@ -124,18 +124,18 @@ const HomeAboutSection = () => {
             </div>
 
             {/* Huge Stats */}
-            <div className="grid grid-cols-3 gap-8 pt-12 border-t border-border mt-4">
-              <div className="flex flex-col gap-2">
-                <div className="text-5xl md:text-7xl font-medium text-foreground"><span className="stat-counter" data-target="6">0</span>+</div>
-                <div className="text-[10px] md:text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Years Experience</div>
+            <div className="mt-4 grid grid-cols-3 gap-3 border-t border-border pt-8 sm:gap-6 sm:pt-12 md:gap-8">
+              <div className="flex min-w-0 flex-col gap-2">
+                <div className="whitespace-nowrap text-[clamp(1.75rem,8vw,3rem)] font-medium leading-none tracking-tight text-foreground md:text-7xl"><span className="stat-counter" data-target="6">6</span>+</div>
+                <div className="text-[9px] font-bold uppercase leading-snug tracking-[0.12em] text-muted-foreground sm:text-[10px] md:text-xs md:tracking-[0.2em]">Years Experience</div>
               </div>
-              <div className="flex flex-col gap-2">
-                <div className="text-5xl md:text-7xl font-medium text-foreground"><span className="stat-counter" data-target="550">0</span>+</div>
-                <div className="text-[10px] md:text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Projects Delivered</div>
+              <div className="flex min-w-0 flex-col gap-2">
+                <div className="whitespace-nowrap text-[clamp(1.75rem,8vw,3rem)] font-medium leading-none tracking-tight text-foreground md:text-7xl"><span className="stat-counter" data-target="550">550</span>+</div>
+                <div className="text-[9px] font-bold uppercase leading-snug tracking-[0.12em] text-muted-foreground sm:text-[10px] md:text-xs md:tracking-[0.2em]">Projects Delivered</div>
               </div>
-              <div className="flex flex-col gap-2">
-                <div className="text-5xl md:text-7xl font-medium text-foreground"><span className="stat-counter" data-target="100">0</span>%</div>
-                <div className="text-[10px] md:text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Client Satisfaction</div>
+              <div className="flex min-w-0 flex-col gap-2">
+                <div className="whitespace-nowrap text-[clamp(1.75rem,8vw,3rem)] font-medium leading-none tracking-tight text-foreground md:text-7xl"><span className="stat-counter" data-target="100">100</span>%</div>
+                <div className="text-[9px] font-bold uppercase leading-snug tracking-[0.12em] text-muted-foreground sm:text-[10px] md:text-xs md:tracking-[0.2em]">Client Satisfaction</div>
               </div>
             </div>
           </div>
@@ -151,23 +151,24 @@ const HomeAboutSection = () => {
               {commitments.map((item, idx) => (
                 <li
                   key={idx}
-                  className="commitment-item group flex items-center gap-8 border-b border-border py-8 transition-colors hover:border-accent"
+                  className="commitment-item group flex items-center gap-4 border-b border-border py-5 transition-colors hover:border-accent md:gap-8 md:py-8"
                 >
                   <span className="text-sm font-medium text-muted-foreground/50 transition-colors group-hover:text-accent shrink-0">
                     {item.num}
                   </span>
                   
-                  <div className="flex items-center">
-                    <div className="w-0 h-0 opacity-0 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden rounded-xl group-hover:w-[100px] md:group-hover:w-[120px] group-hover:h-[60px] md:group-hover:h-[70px] group-hover:opacity-100 group-hover:mr-6 flex-shrink-0">
+                  <div className="flex min-w-0 flex-1 items-center gap-3 md:flex-none md:gap-0">
+                    <div className="h-12 w-16 flex-shrink-0 overflow-hidden rounded-lg opacity-100 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] md:h-0 md:w-0 md:opacity-0 md:group-hover:mr-6 md:group-hover:h-[70px] md:group-hover:w-[120px] md:group-hover:opacity-100">
                       <Image 
                         src={item.image}
                         alt={item.text}
                         width={120}
                         height={70}
-                        className="w-full h-full object-cover"
+                        sizes="(max-width: 767px) 64px, 120px"
+                        className="h-full w-full object-cover"
                       />
                     </div>
-                    <span className="text-xl md:text-3xl font-medium text-foreground/60 transition-colors group-hover:text-foreground">
+                    <span className="min-w-0 text-base font-medium text-foreground/70 transition-colors group-hover:text-foreground sm:text-lg md:text-3xl">
                       {item.text}
                     </span>
                   </div>

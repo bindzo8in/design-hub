@@ -15,6 +15,7 @@ const HomeScrollAnimations = () => {
   const initialized = useRef(false);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (initialized.current) return;
     initialized.current = true;
 

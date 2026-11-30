@@ -35,6 +35,8 @@ const ContactForm = () => {
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     let ctx = gsap.context(() => {
       import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => {
         gsap.registerPlugin(ScrollTrigger);
@@ -132,7 +134,7 @@ const ContactForm = () => {
   return (
     <section
       ref={containerRef}
-      className="relative overflow-hidden bg-white dark:bg-[#101735] pb-20 pt-8 px-4 sm:px-6 lg:px-8 select-none"
+      className="relative overflow-hidden bg-white dark:bg-[#101735] pb-20 pt-8 px-4 sm:px-6 lg:px-8"
     >
       <div className="contact-grid-trigger container mx-auto max-w-7xl">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
@@ -219,7 +221,7 @@ const ContactForm = () => {
                     <div className="text-sm space-y-1 text-foreground/90 font-medium">
                       <p>
                         <a
-                          href={`mailto:${env.NEXT_PUBLIC_EMAIL}}`}
+                          href={`mailto:${env.NEXT_PUBLIC_EMAIL}`}
                           className="hover:text-accent transition-colors"
                         >
                           {env.NEXT_PUBLIC_EMAIL}
@@ -252,7 +254,7 @@ const ContactForm = () => {
           <div className="contact-form-reveal lg:col-span-8">
             <div className="rounded-[2rem] border border-border/60 bg-card/30 p-6 sm:p-10 backdrop-blur-md">
               {isSubmitted ? (
-                <div className="text-center py-12 space-y-5">
+                <div className="text-center py-12 space-y-5" role="status" aria-live="polite">
                   <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/25">
                     <CheckCircle2 className="h-10 w-10" />
                   </div>
@@ -295,6 +297,8 @@ const ContactForm = () => {
                       <input
                         type="text"
                         id="name"
+                        name="name"
+                        autoComplete="name"
                         required
                         value={formData.name}
                         onChange={(e) =>
@@ -315,6 +319,8 @@ const ContactForm = () => {
                       <input
                         type="email"
                         id="email"
+                        name="email"
+                        autoComplete="email"
                         required
                         value={formData.email}
                         onChange={(e) =>
@@ -337,6 +343,8 @@ const ContactForm = () => {
                       <input
                         type="tel"
                         id="phone"
+                        name="phone"
+                        autoComplete="tel"
                         required
                         value={formData.phone}
                         onChange={(e) =>
@@ -357,6 +365,7 @@ const ContactForm = () => {
                       <input
                         type="text"
                         id="subject"
+                        name="subject"
                         required
                         value={formData.subject}
                         onChange={(e) =>
@@ -370,25 +379,40 @@ const ContactForm = () => {
 
                   {/* Services Checklist Grid */}
                   <div className="space-y-4">
-                    <h4 className="text-xs font-semibold text-foreground/80 uppercase tracking-wider">
+                    <h4
+                      id="services-label"
+                      className="text-xs font-semibold text-foreground/80 uppercase tracking-wider"
+                    >
                       Services You Are Interested In
                     </h4>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div
+                      role="group"
+                      aria-labelledby="services-label"
+                      className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+                    >
                       {SERVICES_OPTIONS.map((service) => {
                         const isChecked = selectedServices.includes(service);
                         return (
-                          <div
+                          <label
                             key={service}
-                            onClick={() => handleServiceToggle(service)}
                             className={`flex items-center gap-3 rounded-xl border px-4 py-3 cursor-pointer select-none transition-all duration-200 ${
                               isChecked
                                 ? "border-accent bg-accent/5 text-foreground"
                                 : "border-border/60 bg-background/30 text-muted-foreground hover:border-border hover:text-foreground"
                             }`}
                           >
+                            <input
+                              type="checkbox"
+                              name="services"
+                              value={service}
+                              checked={isChecked}
+                              onChange={() => handleServiceToggle(service)}
+                              className="peer sr-only"
+                            />
                             <div
-                              className={`flex h-5 w-5 items-center justify-center rounded border transition-colors ${
+                              aria-hidden="true"
+                              className={`flex h-5 w-5 items-center justify-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 ${
                                 isChecked
                                   ? "border-accent bg-accent text-accent-foreground"
                                   : "border-border/80"
@@ -406,7 +430,7 @@ const ContactForm = () => {
                             <span className="text-xs sm:text-sm font-semibold">
                               {service}
                             </span>
-                          </div>
+                          </label>
                         );
                       })}
                     </div>
@@ -422,6 +446,7 @@ const ContactForm = () => {
                     </label>
                     <textarea
                       id="description"
+                      name="description"
                       required
                       rows={5}
                       value={formData.description}
@@ -447,7 +472,10 @@ const ContactForm = () => {
                   </button>
 
                   {submitError ? (
-                    <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+                    <p
+                      role="alert"
+                      className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+                    >
                       {submitError}
                     </p>
                   ) : null}

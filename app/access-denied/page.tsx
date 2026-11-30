@@ -1,3 +1,12 @@
+import { buildMetadata } from "@/lib/seo/metadata";
+
+export const metadata = buildMetadata({
+  title: "Access Denied",
+  description: "This account is not authorized to access this page.",
+  path: "/access-denied",
+  noIndex: true,
+});
+
 export default function AccessDeniedPage() {
   return (
     <div className="flex min-h-screen items-center justify-center">

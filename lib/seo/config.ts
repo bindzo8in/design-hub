@@ -22,7 +22,7 @@ export const seoConfig = {
     process.env.NEXT_PUBLIC_BASE_URL ||
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000"),
   logoPath: "/logo/dark.png",
-  ogImagePath: "/logo/dark.png",
+  ogImagePath: "/og-image",
   socialUrls: [] as string[],
   routes: [
     { href: "/", changeFrequency: "daily", priority: 1 },

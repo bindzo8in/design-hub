@@ -1,4 +1,4 @@
-import React from "react";
+import React, { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -8,62 +8,74 @@ import { ArrowLeft, ChevronRight } from "lucide-react";
 import { StructuredData } from "@/components/seo/structured-data";
 import { buildAbsoluteUrl } from "@/lib/seo/config";
 import { buildArticleSchema, buildBreadcrumbSchema } from "@/lib/seo/schema";
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import { BlogInteractions } from "@/features/blog/components/blog-interactions";
 import "@/features/blog/components/tiptap-table.css";
 import "@/features/blog/components/tiptap-plugins.css";
 
 export const dynamic = "force-dynamic";
 
+const getPublishedPost = cache((slug: string) =>
+  prisma.blogPost.findFirst({
+    where: { slug, status: "PUBLISHED" },
+    include: { author: true, category: true },
+  }),
+);
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  
-  const post = await prisma.blogPost.findUnique({
-    where: { slug },
-    include: { author: true, category: true },
-  });
+  const post = await getPublishedPost(slug);
 
   if (!post) {
     return {
       title: "Not Found",
+      robots: { index: false, follow: true },
     };
   }
 
   const title = post.metaTitle || post.title;
-  const description = post.metaDescription || post.excerpt || "";
+  const description =
+    post.metaDescription || post.excerpt || "An article from Design Hub.";
+  const canonicalUrl = buildAbsoluteUrl(`/blog/${post.slug}`);
+  const image = post.featuredImage
+    ? {
+        url: post.featuredImage,
+        alt: post.featuredImageAlt || post.title,
+      }
+    : {
+        url: buildAbsoluteUrl("/og-image"),
+        alt: `${title} | Design Hub`,
+      };
 
   return {
     title,
     description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
       title,
       description,
       type: "article",
+      url: canonicalUrl,
       publishedTime: post.publishedAt?.toISOString(),
       authors: post.author?.name ? [post.author.name] : [],
-      images: post.featuredImage ? [{ url: post.featuredImage }] : [],
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: post.featuredImage ? [post.featuredImage] : [],
+      images: [image.url],
     },
   };
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  
-  const post = await prisma.blogPost.findUnique({
-    where: { slug },
-    include: {
-      author: true,
-      category: true,
-    },
-  });
+  const post = await getPublishedPost(slug);
 
-  if (!post || post.status !== "PUBLISHED") {
+  if (!post) {
     notFound();
   }
 
@@ -152,12 +164,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             {/* Article Content */}
             <article className="flex-1 w-full max-w-3xl mx-auto lg:mx-0">
               {post.featuredImage && (
-                <div className="relative w-full aspect-[21/9] rounded-3xl overflow-hidden border border-border mb-12 shadow-xl">
+                <div className="relative w-full aspect-video rounded-3xl overflow-hidden border border-border mb-12 shadow-xl">
                   <Image
                     src={post.featuredImage}
-                    alt={post.title}
+                    alt={post.featuredImageAlt || post.title}
                     fill
-                    className="object-cover"
+                    className="object-contain"
                     priority
                   />
                 </div>

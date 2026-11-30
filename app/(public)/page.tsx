@@ -8,9 +8,18 @@ import HomeClientsMarquee from "@/components/home/clients-marquee";
 import HomeContactCTA from "@/components/home/contact-cta";
 import HomeScrollAnimations from "@/components/home/scroll-animations";
 import { prisma } from "@/lib/prisma";
+import { buildMetadata } from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+
+export const metadata = buildMetadata({
+  title: "Web Design, Branding & Digital Marketing",
+  description:
+    "Design Hub creates websites, brand identities, packaging, and digital marketing campaigns for businesses in Coimbatore and beyond.",
+  path: "/",
+  keywords: ["web design", "branding", "digital marketing", "Coimbatore"],
+});
 
 export default async function Home() {
   const [testimonials, clients] = await Promise.all([

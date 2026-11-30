@@ -3,6 +3,15 @@ import FloatImageSection from '@/components/services/web-design/float-image-sect
 import KeyFeaturesSection from '@/components/services/web-design/key-features-section'
 import ServicesSection from '@/components/services/web-design/services-section'
 import React from 'react'
+import { buildMetadata } from "@/lib/seo/metadata";
+
+export const metadata = buildMetadata({
+  title: "Web Design & Development",
+  description:
+    "Design Hub creates responsive business websites, e-commerce stores, and digital experiences shaped around your goals.",
+  path: "/services/web-design",
+  keywords: ["web design", "website development", "e-commerce websites"],
+});
 
 const Page = () => {
   return (

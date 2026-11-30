@@ -253,7 +253,7 @@ const PublicHeader = () => {
 
       {/* Mobile bottom menu bar */}
       <nav className="fixed bottom-0 left-0 z-50 w-full border-t border-border dark:border-[#26336F]/50 bg-background/92 dark:bg-[#101735]/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-18px_60px_rgba(0,0,0,0.12)] backdrop-blur-xl lg:hidden">
-        <div className="mx-auto flex h-20 max-w-md items-center justify-around px-2">
+        <div className="mx-auto flex h-20 max-w-md items-center justify-around px-1">
           {navRoutes.map((route) => {
             const active = isActiveRoute(route.href);
 
@@ -263,7 +263,7 @@ const PublicHeader = () => {
                 key={route.href}
                 aria-label={route.title}
                 className={cn(
-                  "relative flex h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl",
+                  "relative flex h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl",
                   "text-muted-foreground transition-all duration-300 active:scale-95",
                   "hover:text-foreground",
                   active && "text-accent"
@@ -278,14 +278,14 @@ const PublicHeader = () => {
 
                 <route.icon
                   className={cn(
-                    "relative z-10 h-5 w-5 transition-all duration-300",
+                    "relative z-10 h-[18px] w-[18px] shrink-0 transition-all duration-300",
                     active && "scale-110"
                   )}
                 />
 
                 <span
                   className={cn(
-                    "relative z-10 max-w-full truncate px-1 text-[11px] font-bold leading-none transition-all duration-300",
+                    "relative z-10 max-w-full whitespace-nowrap px-0 text-[9px] font-semibold leading-none tracking-tight transition-all duration-300",
                     active
                       ? "translate-y-0 opacity-100"
                       : "translate-y-1 opacity-70"

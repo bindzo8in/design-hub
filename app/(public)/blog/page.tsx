@@ -1,4 +1,6 @@
 import React from "react";
+import type { Metadata } from "next";
+import type { Prisma } from "@/app/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { PublicBlogClient } from "@/features/blog/components/public-blog-client";
 import { StructuredData } from "@/components/seo/structured-data";
@@ -9,27 +11,68 @@ import { buildBreadcrumbSchema, buildBlogSchema } from "@/lib/seo/schema";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export const metadata = buildMetadata({
-  title: "Blog",
-  description: "Insights, thoughts, and technical deep-dives on modern web design, software architecture, and Next.js.",
-  path: "/blog",
-  keywords: ["blog", "web design", "software architecture", "next.js blog", "design hub one"],
-});
+const POSTS_PER_PAGE = 9;
+const BLOG_DESCRIPTION =
+  "Ideas and practical guidance on design, branding, websites, and digital marketing.";
+const BLOG_KEYWORDS = ["design", "branding", "web design", "digital marketing"];
 
-export default async function BlogPage({
-  searchParams,
-}: {
+function parsePageNumber(value: string | string[] | undefined) {
+  if (value === undefined) {
+    return { page: 1, isValid: true };
+  }
+
+  if (typeof value !== "string") {
+    return { page: 1, isValid: false };
+  }
+
+  const parsedPage = Number(value);
+  const isValid =
+    Number.isSafeInteger(parsedPage) &&
+    parsedPage > 0 &&
+    Number.isSafeInteger((parsedPage - 1) * POSTS_PER_PAGE);
+
+  return {
+    page: isValid ? parsedPage : 1,
+    isValid,
+  };
+}
+
+type BlogPageProps = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
+};
+
+export async function generateMetadata({
+  searchParams,
+}: BlogPageProps): Promise<Metadata> {
   const params = await searchParams;
-  const page = typeof params.page === "string" ? parseInt(params.page) : 1;
-  const limit = 9; // Number of posts per page
+  const { page, isValid } = parsePageNumber(params.page);
+  const hasCategory =
+    params.category !== undefined &&
+    (typeof params.category !== "string" || params.category !== "All");
+  const hasSearch =
+    params.search !== undefined &&
+    (typeof params.search !== "string" || params.search.trim().length > 0);
+  const noIndex = !isValid || hasCategory || hasSearch;
+
+  return buildMetadata({
+    title: page > 1 && !noIndex ? `Blog - Page ${page}` : "Blog",
+    description: BLOG_DESCRIPTION,
+    path: !noIndex && page > 1 ? `/blog?page=${page}` : "/blog",
+    keywords: BLOG_KEYWORDS,
+    noIndex,
+  });
+}
+
+export default async function BlogPage({ searchParams }: BlogPageProps) {
+  const params = await searchParams;
+  const { page } = parsePageNumber(params.page);
+  const limit = POSTS_PER_PAGE;
   const categoryFilter = typeof params.category === "string" && params.category !== "All" ? params.category : undefined;
   const search = typeof params.search === "string" ? params.search : undefined;
 
   const skip = (page - 1) * limit;
 
-  const whereCondition: any = {
+  const whereCondition: Prisma.BlogPostWhereInput = {
     status: "PUBLISHED",
   };
 
@@ -72,7 +115,7 @@ export default async function BlogPage({
 
   const blogSchema = buildBlogSchema(
     buildAbsoluteUrl("/blog"),
-    "Insights, thoughts, and technical deep-dives on modern web design, software architecture, and Next.js."
+    BLOG_DESCRIPTION
   );
 
   return (

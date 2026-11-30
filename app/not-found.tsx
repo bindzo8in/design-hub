@@ -3,6 +3,10 @@ import { ErrorPageShell } from "@/components/error-pages/error-page-shell";
 export const metadata = {
   title: "Page not found | Design Hub",
   description: "The page you are looking for could not be found.",
+  robots: {
+    index: false,
+    follow: true,
+  },
 };
 
 export default function NotFound() {

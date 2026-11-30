@@ -185,7 +185,7 @@ export default function FloatingChatbot() {
   };
 
   return (
-    <>
+    <div className="hidden md:block">
       {/* Floating Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
@@ -317,6 +317,6 @@ export default function FloatingChatbot() {
           </Form>
         </div>
       </div>
-    </>
+    </div>
   );
 }

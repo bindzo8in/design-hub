@@ -65,10 +65,13 @@ const HeroSection = ({
         "
       >
         {/* Top Title */}
-        <div className="relative flex items-center justify-center">
+        <div className="relative flex flex-col items-center justify-center">
           {/* decorative blur */}
           <div className="absolute h-24 w-24 rounded-full bg-accent/20 blur-3xl" />
 
+          <p className="relative mb-3 text-center font-sans text-sm uppercase tracking-[0.4em] text-foreground/70">
+            Premium Digital Studio
+          </p>
           <h1
             className="
       relative
@@ -85,14 +88,13 @@ const HeroSection = ({
       drop-shadow-[0_2px_20px_rgba(255,255,255,0.08)]
     "
           >
-            <span className="block opacity-70 text-sm uppercase tracking-[0.4em] mb-3 font-sans">
-              Premium Digital Studio
-            </span>
-
             {title}
 
-            <span className="mx-auto mt-5 block h-px w-24 bg-gradient-to-r from-transparent via-accent to-transparent" />
           </h1>
+          <span
+            aria-hidden="true"
+            className="mx-auto mt-5 block h-px w-24 bg-gradient-to-r from-transparent via-accent to-transparent"
+          />
         </div>
 
         {/* Hero Content */}

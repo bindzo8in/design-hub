@@ -4,6 +4,15 @@ import PackagingFeatureStrip from "@/components/services/packing-design/feature"
 import PickSection from "@/components/services/packing-design/pick-section";
 import ProductSection from "@/components/services/packing-design/product-section";
 import ProductImages from "@/components/services/packing-design/ProductImage";
+import { buildMetadata } from "@/lib/seo/metadata";
+
+export const metadata = buildMetadata({
+  title: "Packaging Design",
+  description:
+    "Design Hub creates product packaging that communicates a brand's purpose and helps products stand out.",
+  path: "/services/packaging-design",
+  keywords: ["packaging design", "product packaging", "brand packaging"],
+});
 
 const Page = () => {
   return (

@@ -263,6 +263,21 @@
     letter-spacing: var(--tracking-normal);
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
   ::selection {
     background: color-mix(in srgb, var(--accent) 85%, transparent);
     color: var(--accent-foreground);

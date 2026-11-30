@@ -1,25 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useGSAP } from "@gsap/react";
-import SplitType from "split-type";
 import gsap from "gsap";
 import Image from "next/image";
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
-
-const headlines = [
-  { line1: "Thinking", highlight: "Different." },
-  { line1: "Being", highlight: "Unique." },
-  { line1: "Design", highlight: "Hub." },
-];
 
 const HomeHeroSection = () => {
   const [isNavigating, setIsNavigating] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const headlineRef = useRef<HTMLHeadingElement>(null);
   const topTextRef = useRef<HTMLDivElement>(null);
   const bottomGridRef = useRef<HTMLDivElement>(null);
   const bgOrbRef = useRef<HTMLDivElement>(null);
@@ -28,6 +20,8 @@ const HomeHeroSection = () => {
 
   // Background slow orb movement and floating visuals
   useGSAP(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     if (bgOrbRef.current) {
       gsap.to(bgOrbRef.current, {
         x: "15vw",
@@ -94,82 +88,11 @@ const HomeHeroSection = () => {
 
   }, { scope: containerRef });
 
-  // Headline Animation (Cycler)
-  useGSAP(() => {
-    if (!headlineRef.current) return;
-    
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      gsap.set(headlineRef.current, { opacity: 1 });
-      return;
-    }
-
-    let currentIdx = 0;
-    let split: SplitType;
-    let isActive = true;
-
-    const playCycle = () => {
-      if (!isActive || !headlineRef.current) return;
-
-      // Update DOM text directly to bypass React renders
-      const data = headlines[currentIdx];
-      headlineRef.current.innerHTML = `${data.line1} <br /> <span class="text-accent ">${data.highlight}</span>`;
-      
-      // Split new text
-      split = new SplitType(headlineRef.current, { types: "chars,words" });
-
-      const tl = gsap.timeline({
-        onComplete: () => {
-          if (!isActive) return;
-          currentIdx = (currentIdx + 1) % headlines.length;
-          if (split) split.revert(); // clean up DOM
-          playCycle(); // Loop
-        }
-      });
-
-      // Animate IN
-      tl.fromTo(
-        split.chars,
-        { y: 100, opacity: 0, rotationX: -90 },
-        { 
-          y: 0, 
-          opacity: 1, 
-          rotationX: 0, 
-          duration: 1.2, 
-          stagger: 0.04, 
-          ease: "expo.out",
-          delay: 0.2
-        }
-      )
-      // Wait for reading
-      .to({}, { duration: 3.5 })
-      // Animate OUT
-      .to(
-        split.chars,
-        {
-          y: -100,
-          opacity: 0,
-          rotationX: 90,
-          duration: 0.6,
-          stagger: 0.02,
-          ease: "power3.in"
-        }
-      );
-    };
-
-    // Start
-    playCycle();
-
-    return () => {
-      isActive = false;
-      if (split) split.revert();
-    };
-  }, { scope: containerRef });
-
   return (
     <section
       id="hero"
       ref={containerRef}
-      className="relative flex min-h-[calc(100svh-4rem)] lg:min-h-[calc(100svh-6rem)] w-full flex-col items-center justify-between overflow-hidden bg-background px-6 pt-12 pb-6 sm:px-12 md:pt-16 md:pb-8"
+      className="relative flex min-h-[calc(100svh-4rem)] lg:min-h-[calc(100svh-6rem)] w-full flex-col items-center justify-between overflow-hidden bg-background px-6 pt-12 pb-6 sm:px-12 md:pt-0 md:pb-8 lg:pt-16"
     >
       {/* Abstract Background */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
@@ -203,7 +126,7 @@ const HomeHeroSection = () => {
       </div>
 
       {/* Top Header/Tagline area */}
-      <div ref={topTextRef} className="relative z-10 flex w-full max-w-[1600px] flex-col items-center justify-between gap-6 md:flex-row md:items-start pt-4">
+      <div ref={topTextRef} className="relative z-10 flex w-full max-w-[1600px] flex-col items-center justify-between gap-6 pt-4 md:flex-row md:items-start md:pt-0 lg:pt-4">
         <div className="flex items-center gap-3 rounded-full border border-border bg-foreground/5 px-5 py-2 backdrop-blur-md">
           <div className="h-2 w-2 rounded-full bg-accent animate-pulse" />
           <span className="text-xs font-medium tracking-[0.2em] text-foreground/70 uppercase">Digital Excellence</span>
@@ -220,13 +143,12 @@ const HomeHeroSection = () => {
           <span>We Believe In</span>
         </div>
         
-        <h1 
-          ref={headlineRef}
+        <h1
           className="font-heading w-full max-w-[1600px] text-[clamp(2.5rem,10vw,9rem)] uppercase font-bold leading-[0.8] tracking-[0.01em] text-foreground dark:text-white dark:mix-blend-difference"
         >
-          {/* Initial content to prevent flash before JS runs */}
-          {headlines[0].line1} <br />
-          <span className="text-accent ">{headlines[0].highlight}</span>
+          Websites, branding
+          <br />
+          <span className="text-accent">and digital marketing.</span>
         </h1>
       </div>
 
@@ -235,7 +157,7 @@ const HomeHeroSection = () => {
         
         {/* Metric 1 */}
         <div className="flex flex-col gap-2">
-          <div className="text-4xl font-medium text-foreground"><span className="stat-number" data-target="550">0</span>+</div>
+          <div className="text-4xl font-medium text-foreground"><span className="stat-number" data-target="550">550</span>+</div>
           <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Projects Delivered</div>
         </div>
 
@@ -265,14 +187,14 @@ const HomeHeroSection = () => {
               setIsNavigating(true);
               setTimeout(() => setIsNavigating(false), 2000);
             }}
-            className={`group flex h-20 w-full items-center justify-between md:gap-4 rounded-full px-8 transition-all duration-500 md:w-auto relative overflow-hidden ${
+            className={`group flex h-20 w-full items-center justify-between gap-4 rounded-full px-8 transition-all duration-500 md:w-auto relative overflow-hidden ${
               isNavigating 
                 ? "bg-foreground text-background scale-95 shadow-inner" 
                 : "bg-accent text-white hover:bg-foreground hover:text-background"
             }`}
           >
-            <span className="text-sm font-bold uppercase tracking-wider relative z-10">Start Project</span>
-            <div className={`flex h-10 w-10 items-center justify-center rounded-full bg-foreground/20 transition-all duration-500 z-10 ${
+            <span className="relative z-10 shrink-0 whitespace-nowrap text-sm font-bold uppercase tracking-wider">Start Project</span>
+            <div className={`z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-foreground/20 transition-all duration-500 ${
               isNavigating ? "translate-x-12 opacity-0" : "group-hover:scale-110 group-hover:bg-background/10"
             }`}>
               <ArrowRight className="h-5 w-5" />

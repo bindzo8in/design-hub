@@ -32,6 +32,12 @@ export default function HomeClientsMarquee({ clients }: HomeClientsMarqueeProps)
             .animate-client-marquee {
               animation: marquee 28s linear infinite;
             }
+            @media (prefers-reduced-motion: reduce) {
+              .animate-client-marquee {
+                animation: none;
+                transform: none;
+              }
+            }
           `,
         }}
       />
@@ -52,7 +58,16 @@ export default function HomeClientsMarquee({ clients }: HomeClientsMarqueeProps)
         </div>
       </div>
 
-      <div className="mt-2 flex w-[200%] animate-client-marquee whitespace-nowrap gap-4 sm:gap-6">
+      <ul className="sr-only" aria-label="Client brands">
+        {clients.map((client) => (
+          <li key={client.name}>{client.name}</li>
+        ))}
+      </ul>
+
+      <div
+        aria-hidden="true"
+        className="mt-2 flex w-[200%] animate-client-marquee whitespace-nowrap gap-4 sm:gap-6"
+      >
         {[...clients, ...clients, ...clients].map((client, idx) => (
           <div
             key={`${client.name}-${idx}`}

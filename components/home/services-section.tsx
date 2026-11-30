@@ -165,7 +165,7 @@ const HomeServicesSection = () => {
     <section
       ref={containerRef}
       id="services"
-      className="relative w-full bg-background py-32 md:py-48 text-foreground overflow-hidden"
+      className="relative w-full overflow-hidden bg-background py-16 text-foreground md:py-48"
     >
       {/* Cursor Follower Image Preview */}
       <div 
@@ -187,8 +187,8 @@ const HomeServicesSection = () => {
       <div className="mx-auto w-full max-w-[1600px] px-6 sm:px-12">
         
         {/* Section Header */}
-        <div ref={headerRef} className="flex flex-col md:flex-row md:items-end justify-between gap-12 mb-20 lg:mb-32">
-          <div className="max-w-2xl space-y-8">
+        <div ref={headerRef} className="mb-12 flex flex-col justify-between gap-8 md:mb-20 md:flex-row md:items-end lg:mb-32">
+          <div className="max-w-2xl space-y-6 md:space-y-8">
             <h2 className="font-heading font-semibold text-[clamp(2.5rem,6vw,5.5rem)] leading-[1.1] uppercase tracking-tight text-foreground/90">
               Our <span className="text-accent  font-semibold">Expertise</span>
             </h2>
@@ -221,24 +221,24 @@ const HomeServicesSection = () => {
             <Link
               key={service.href}
               href={service.href}
-              className="service-row group relative flex flex-col lg:flex-row lg:items-center justify-between gap-8 border-b border-border py-12 transition-colors hover:bg-foreground/[0.02]"
+              className="service-row group relative flex flex-col justify-between gap-5 border-b border-border py-8 transition-colors hover:bg-foreground/[0.02] md:gap-8 md:py-12 lg:flex-row lg:items-center"
               onMouseEnter={(e) => handleMouseEnter(service.image, e)}
               onMouseLeave={handleMouseLeave}
             >
               {/* Overlay highlight line */}
               <div className="absolute left-0 top-0 h-full w-[3px] scale-y-0 bg-accent opacity-0 transition-all duration-300 group-hover:scale-y-100 group-hover:opacity-100" />
               
-              <div className="flex flex-col lg:flex-row lg:items-center gap-6 lg:gap-16 w-full lg:w-2/3 pl-0 lg:pl-8">
-                <span className="text-sm font-medium text-muted-foreground/50 group-hover:text-accent transition-colors relative z-10">
+              <div className="flex w-full flex-col gap-4 lg:w-2/3 lg:flex-row lg:items-center lg:gap-16 lg:pl-8">
+                <span className="relative z-10 text-sm font-medium text-muted-foreground/50 transition-colors group-hover:text-accent">
                   {service.num}
                 </span>
                 
-                <h3 className="font-heading font-semibold text-3xl md:text-5xl uppercase tracking-wide text-foreground/90 group-hover:text-foreground transition-colors relative z-10">
+                <h3 className="relative z-10 font-heading text-[clamp(1.5rem,7vw,3rem)] font-semibold uppercase tracking-wide text-foreground/90 transition-colors group-hover:text-foreground md:text-5xl">
                   {service.title}
                 </h3>
               </div>
 
-              <div className="flex flex-col gap-6 w-full lg:w-1/3 relative z-10">
+              <div className="relative z-10 flex w-full flex-col gap-4 lg:w-1/3 md:gap-6">
                 <p className="text-sm md:text-base text-foreground/70 font-normal leading-relaxed group-hover:text-foreground/90 transition-colors">
                   {service.description}
                 </p>

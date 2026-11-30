@@ -17,11 +17,11 @@ import Link from "next/link";
 import { env } from "@/env";
 
 const socials = [
-  { Icon: FaInstagram, href: env.NEXT_PUBLIC_SOCIAL_INSTAGRAM },
-  { Icon: FaLinkedin, href: env.NEXT_PUBLIC_SOCIAL_LINKEDIN },
-  { Icon: FaFacebook, href: env.NEXT_PUBLIC_SOCIAL_FACEBOOK },
-  { Icon: FaGoogle, href: env.NEXT_PUBLIC_SOCIAL_GOOGLE },
-  { Icon: FaWhatsapp, href: "https://wa.me/919003117326" },
+  { Icon: FaInstagram, href: env.NEXT_PUBLIC_SOCIAL_INSTAGRAM, label: "Instagram" },
+  { Icon: FaLinkedin, href: env.NEXT_PUBLIC_SOCIAL_LINKEDIN, label: "LinkedIn" },
+  { Icon: FaFacebook, href: env.NEXT_PUBLIC_SOCIAL_FACEBOOK, label: "Facebook" },
+  { Icon: FaGoogle, href: env.NEXT_PUBLIC_SOCIAL_GOOGLE, label: "Google" },
+  { Icon: FaWhatsapp, href: "https://wa.me/919003117326", label: "WhatsApp" },
 ];
 
 const Footer = () => {
@@ -150,12 +150,13 @@ const Footer = () => {
 
             {/* socials */}
             <div className="mt-8 flex flex-wrap gap-3">
-              {socials.map((item, index) => (
+              {socials.filter((item) => item.href).map((item) => (
                 <a
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  key={index}
+                  key={item.label}
+                  aria-label={item.label}
                   className="
                     flex
                     h-11
@@ -281,7 +282,7 @@ const Footer = () => {
                 </a>
 
                 <a
-                  href={`mailto:${env.NEXT_PUBLIC_EMAIL}}`}
+                  href={`mailto:${env.NEXT_PUBLIC_EMAIL}`}
                   className="
                     flex items-center gap-3
                     break-all

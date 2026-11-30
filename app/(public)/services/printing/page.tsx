@@ -4,6 +4,15 @@ import WhyChooseSection from "@/components/services/common/why-choose-section";
 import PrintingOfferingSection from "@/components/services/printing/offering-section";
 import PrintingWhySection from "@/components/services/printing/why-section";
 import React from "react";
+import { buildMetadata } from "@/lib/seo/metadata";
+
+export const metadata = buildMetadata({
+  title: "Printing & Print Production",
+  description:
+    "Explore corporate, packaging, large-format, and transit printing services for clear, consistent brand communication.",
+  path: "/services/printing",
+  keywords: ["printing services", "corporate printing", "large-format printing"],
+});
 
 const Page = () => {
   const services = [
@@ -82,12 +91,7 @@ const Page = () => {
         backgroundImage="/service/outdoor-bg.webp"
         services={services}
         features={features}
-        description="Our team manages the entire process—from concept and design to
-            production and execution—ensuring consistency, quality, and
-            effectiveness across all outdoor formats. Our team manages the
-            entire process—from concept and design to production and
-            execution—ensuring consistency, quality, and effectiveness across
-            all outdoor formats."
+        description="Our team manages the process from concept and design to production and execution, keeping outdoor campaigns consistent and effective."
       />
       <WhyChooseSection
         badge="Why Choose Us"
