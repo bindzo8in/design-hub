@@ -81,6 +81,7 @@ RUN --mount=type=secret,id=DATABASE_URL,env=DATABASE_URL \
     --mount=type=secret,id=NEXT_PUBLIC_PHONE_LABEL_3,env=NEXT_PUBLIC_PHONE_LABEL_3 \
     --mount=type=secret,id=NEXT_PUBLIC_PHONE_NUMBER_3,env=NEXT_PUBLIC_PHONE_NUMBER_3 \
     --mount=type=secret,id=NEXT_PUBLIC_EMAIL,env=NEXT_PUBLIC_EMAIL \
+    --mount=type=secret,id=NEXT_PUBLIC_GTM_ID,env=NEXT_PUBLIC_GTM_ID \
     pnpm run build
 
 
