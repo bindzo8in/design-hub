@@ -32,7 +32,7 @@ const HeroSection = () => {
   const statRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   useEffect(() => {
-    let ctx = gsap.context(() => {
+    const ctx = gsap.context(() => {
       import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => {
         gsap.registerPlugin(ScrollTrigger);
 

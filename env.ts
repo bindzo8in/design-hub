@@ -43,6 +43,7 @@ export const env = createEnv({
     NEXT_PUBLIC_PHONE_LABEL_3: z.string(),
     NEXT_PUBLIC_PHONE_NUMBER_3: z.string(),
     NEXT_PUBLIC_EMAIL: z.string(),
+    NEXT_PUBLIC_GTM_ID: z.string(),
   },
   // If you're using Next.js < 13.4.4, you'll need to specify the runtimeEnv manually
   runtimeEnv: {
@@ -73,5 +74,6 @@ export const env = createEnv({
     NEXT_PUBLIC_PHONE_LABEL_3: process.env.NEXT_PUBLIC_PHONE_LABEL_3,
     NEXT_PUBLIC_PHONE_NUMBER_3: process.env.NEXT_PUBLIC_PHONE_NUMBER_3,
     NEXT_PUBLIC_EMAIL: process.env.NEXT_PUBLIC_EMAIL,
+    NEXT_PUBLIC_GTM_ID: process.env.NEXT_PUBLIC_GTM_ID,
   },
 });

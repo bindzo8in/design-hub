@@ -56,12 +56,12 @@ export function BlogPostForm({ initialData, categories, tags }: BlogPostFormProp
     metaTitle: initialData?.metaTitle || "",
     metaDescription: initialData?.metaDescription || "",
     authorId: initialData?.authorId || session?.user?.id || "unknown",
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     tags: (initialData?.tags as any[])?.map((t: any) => typeof t === "string" ? t : t.id) || [],
   };
 
   const form = useForm<BlogPostFormValues>({
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     resolver: zodResolver(blogPostSchema) as any,
     defaultValues: defaultFormValues,
   });
@@ -106,7 +106,7 @@ export function BlogPostForm({ initialData, categories, tags }: BlogPostFormProp
     const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, "");
     const res = await createBlogCategoryAction({ name, slug, description: "" });
     if (res.success && res.data) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       
       return { id: (res.data as any).id, name: (res.data as any).name };
     }
     toast.error(res.message);
@@ -117,7 +117,7 @@ export function BlogPostForm({ initialData, categories, tags }: BlogPostFormProp
     const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, "");
     const res = await createBlogTagAction({ name, slug });
     if (res.success && res.data) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       
       return { id: (res.data as any).id, name: (res.data as any).name };
     }
     toast.error(res.message);

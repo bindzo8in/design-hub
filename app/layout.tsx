@@ -15,6 +15,8 @@ import { StructuredData } from "@/components/seo/structured-data";
 import { buildRootMetadata } from "@/lib/seo/metadata";
 import { buildOrganizationSchema, buildWebsiteSchema } from "@/lib/seo/schema";
 import { seoConfig } from "@/lib/seo/config";
+import { GoogleTagManager } from '@next/third-parties/google'
+import { env } from "@/env";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -69,6 +71,7 @@ export default function RootLayout({
       suppressHydrationWarning
       data-scroll-behavior="smooth"
     >
+      <GoogleTagManager gtmId={env.NEXT_PUBLIC_GTM_ID} />
       <body className="flex flex-col" suppressHydrationWarning>
         <StructuredData
           id="organization-schema"
